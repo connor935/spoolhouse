@@ -9,7 +9,7 @@ documented in [`api.md`](api.md).
 **Prerequisites:**
 
 - Node **26** (the exact version is in `.node-version`, which fnm and nvm pick up). It is
-  enforced: `package.json` `engines` (`^26.13.0`) plus `engine-strict` in `.npmrc` make
+  enforced: `package.json` `engines` (`^26.15.0`) plus `engine-strict` in `.npmrc` make
   `npm install`/`npm ci` fail on any other Node; bump both together (`lib/node-version.test.ts`
   checks they match)
 - npm
