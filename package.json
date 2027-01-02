@@ -14,7 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "storybook": "storybook dev -p 6006 --no-open",
+    "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build --quiet",
     "lint": "oxlint . --fix --ignore-path .gitignore",
     "db:generate": "drizzle-kit generate",
@@ -56,11 +56,11 @@
     "@electric-sql/pglite": "^0.6.4",
     "@electric-sql/pglite-socket": "^0.3.5",
     "@playwright/test": "1.66.1",
-    "@storybook/addon-a11y": "10.6.8",
-    "@storybook/addon-docs": "10.6.8",
-    "@storybook/addon-themes": "10.6.8",
-    "@storybook/nextjs-vite": "10.6.8",
-    "@storybook/react": "10.6.8",
+    "@storybook/addon-a11y": "11.1.2",
+    "@storybook/addon-docs": "11.1.2",
+    "@storybook/addon-themes": "11.1.2",
+    "@storybook/nextjs-vite": "11.1.2",
+    "@storybook/react": "11.1.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
@@ -81,7 +81,7 @@
     "postcss": "^8.5",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "storybook": "10.6.8",
+    "storybook": "11.1.2",
     "tailwindcss": "^4.2.0",
     "tsx": "^4.23.16",
     "typescript": "6.0.3",
@@ -92,10 +92,7 @@
     "@esbuild-kit/core-utils": {
       "esbuild": "^0.25.12"
     },
-    "minimatch@>=7 <11.0.8": "^11.0.8",
-    "@joshwooding/vite-plugin-react-docgen-typescript": {
-      "glob": "^14.0.6"
-    }
+    "minimatch@>=7 <11.0.8": "^11.0.8"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,tsx}": [
