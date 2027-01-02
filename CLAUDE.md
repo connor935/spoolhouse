@@ -52,7 +52,7 @@ The UI was rebuilt from the mockups in `.claude/design/` (sidebar shell, Storybo
 decisions and implementation log in `.claude/redesign-plan.md`. Visual changes start from the
 mockup boards (`canvas.json`) and `.claude/design/spoolhouse.css`.
 
-- Storybook 10 (`@storybook/nextjs-vite`), config only in `.storybook/` — components never live
+- Storybook 11 (`@storybook/nextjs-vite`), config only in `.storybook/` — components never live
   there. Stories sit next to their component (see "Component folders"); theme toggle = `.dark` on `<html>` like next-themes; fonts
   come from `lib/fonts.ts` (shared with `app/layout.tsx`).
 - **Every component gets stories + a unit test.** Tests reuse the stories as fixtures:
