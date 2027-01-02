@@ -9,9 +9,8 @@ on:
     tags:
       - 'v*'
   # Pull requests run check.yml on their own, a workflow with read-only
-  # permissions. While PRs ran this file, every Dependabot PR run ended in
-  # startup_failure (0 jobs, no checks at all) from the day the release job
-  # with `contents: write` was added; PRs from the repo owner were unaffected.
+  # permissions, so PR runs never see this file's write permissions or the
+  # production environment.
   # Manual run from the Actions tab (e.g. after a startup failure, which
   # can't be re-run). Builds and deploys only when started on main.
   workflow_dispatch:
