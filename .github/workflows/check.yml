@@ -1,0 +1,87 @@
+name: Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+      # Long-lived feature trunks (e.g. feature/redesign-spoolhouse-ui) collect
+      # sub-branch PRs before their single merge into main.
+      - 'feature/**'
+  # deploy.yml calls this as its quality gate on main.
+  workflow_call:
+
+# Read-only on purpose: Dependabot PRs get a read-only token and no secrets,
+# and nothing here needs more. Keep write permissions in deploy.yml.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # Same Node base as the Dockerfile. A container instead of
+    # actions/setup-node, which the repo's action allowlist doesn't permit.
+    container: node:26-bookworm-slim
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # HUSKY=0: CI needs no local git hooks; it runs the same checks below.
+      - name: Install dependencies
+        run: npm ci
+        env:
+          HUSKY: '0'
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npx oxlint . --ignore-path .gitignore
+
+      # Backstop for the pre-commit hook, which --no-verify can skip.
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Test
+        run: npm test
+
+      # Catches stories that no longer compile against their components.
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      # On main the Docker build in deploy.yml compiles the app anyway; on PRs
+      # this is the only place a broken build would show up.
+      - name: Build
+        if: github.event_name == 'pull_request'
+        run: npm run build
+        env:
+          BETTER_AUTH_URL: https://localhost:3000
+
+  # Playwright e2e (incl. the axe scans) — the pre-push hook's suite, so PRs
+  # that never went through a local push (Dependabot) are covered too. PRs
+  # only: on main the merged PR has already passed it.
+  e2e:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    container: node:26-bookworm-slim
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          HUSKY: '0'
+
+      # Browser version comes from the locked @playwright/test; --with-deps
+      # apt-installs its system libraries into the container.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # A throwaway auth secret per run; e2e/serve.mjs builds the app, seeds
+      # its own PGlite database and serves it on :3100.
+      - name: E2E tests
+        run: |
+          BETTER_AUTH_SECRET=$(node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))")
+          export BETTER_AUTH_SECRET
+          npm run test:e2e

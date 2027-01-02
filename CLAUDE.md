@@ -130,9 +130,14 @@ One password file is shared with the postgres container's initdb script, so it i
 duplicated. The deploy workflow's pre-start `scripts/migrate.mjs` step uses the same
 resolution.
 
-**CI/CD** (`.github/workflows/deploy.yml`): a `check` job (typecheck, oxlint, `format:check`,
-`npm test`, Storybook build, and on PRs a full `next build`; `npm ci` with `HUSKY=0`) repeats
-the local git hooks (see "Git hooks") and gates everything; only pushes to `main` build and deploy. The `deploy` job
+**CI/CD**: PRs run `.github/workflows/check.yml` (read-only permissions, so Dependabot PRs run
+it too): a `check` job (typecheck, oxlint, `format:check`, `npm test`, Storybook build, full
+`next build`; `npm ci` with `HUSKY=0`) and an `e2e` job (Playwright, same suite as the pre-push
+hook, browsers via `playwright install --with-deps chromium`) repeat the local git hooks (see
+"Git hooks"). `.github/workflows/deploy.yml` (push to `main`, tags, manual) calls the same
+`check` job as its gate; only pushes to `main` build and deploy. Keep write permissions and
+environments out of `check.yml`; while PRs ran `deploy.yml`, Dependabot PRs died in
+`startup_failure`. The `deploy` job
 only starts the Deploy workflow in the private `server` repo (`gh workflow run`,
 `DEPLOY_DISPATCH_TOKEN` in the `production` environment) and waits for it — SSH key, host,
 user and paths live only there, never in this public repo. Images are

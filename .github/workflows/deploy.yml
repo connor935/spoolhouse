@@ -8,13 +8,10 @@ on:
     # it never deploys and never moves :latest.
     tags:
       - 'v*'
-  # PRs only run the `check` job — build/deploy are gated to pushes on main.
-  pull_request:
-    branches:
-      - main
-      # Long-lived feature trunks (e.g. feature/redesign-spoolhouse-ui) collect
-      # sub-branch PRs before their single merge into main.
-      - 'feature/**'
+  # Pull requests run check.yml on their own, a workflow with read-only
+  # permissions. While PRs ran this file, every Dependabot PR run ended in
+  # startup_failure (0 jobs, no checks at all) from the day the release job
+  # with `contents: write` was added; PRs from the repo owner were unaffected.
   # Manual run from the Actions tab (e.g. after a startup failure, which
   # can't be re-run). Builds and deploys only when started on main.
   workflow_dispatch:
@@ -25,48 +22,12 @@ env:
   IMAGE_BASE: ghcr.io/${{ github.repository_owner }}/spoolhouse
 
 jobs:
-  # Quality gate: nothing is built or deployed unless this passes.
+  # Quality gate: nothing is built or deployed unless the same checks a PR
+  # runs pass here too (check.yml, called as a reusable workflow).
   check:
-    runs-on: ubuntu-latest
-    # Same Node base as the Dockerfile. A container instead of
-    # actions/setup-node, which the repo's action allowlist doesn't permit.
-    container: node:26-bookworm-slim
+    uses: ./.github/workflows/check.yml
     permissions:
       contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # HUSKY=0: CI needs no local git hooks; it runs the same checks below.
-      - name: Install dependencies
-        run: npm ci
-        env:
-          HUSKY: '0'
-
-      - name: Typecheck
-        run: npx tsc --noEmit
-
-      - name: Lint
-        run: npx oxlint . --ignore-path .gitignore
-
-      # Backstop for the pre-commit hook, which --no-verify can skip.
-      - name: Formatting
-        run: npm run format:check
-
-      - name: Test
-        run: npm test
-
-      # Catches stories that no longer compile against their components.
-      - name: Build Storybook
-        run: npm run build-storybook
-
-      # On main the Docker build below compiles the app anyway; on PRs this is
-      # the only place a broken build would show up.
-      - name: Build
-        if: github.event_name == 'pull_request'
-        run: npm run build
-        env:
-          BETTER_AUTH_URL: https://localhost:3000
 
   build-and-push:
     needs: check

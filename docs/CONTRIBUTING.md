@@ -92,7 +92,7 @@ the same checks, so a bypass only moves the failure into your pull request.
 | `npm run build-storybook`                      | Static Storybook build (CI runs it)                                                                                                                                                    |
 | `npm run format`                               | Prettier over the whole repo                                                                                                                                                           |
 | `npm run format:check`                         | Prettier check, as run in CI                                                                                                                                                           |
-| `npm run lint:oxlint`                          | oxlint with fixes. The aggregate `npm run lint` is currently broken: `run-s` (npm-run-all) isn't installed                                                                             |
+| `npm run lint`                                 | oxlint with fixes (the same linter as the pre-commit hook and CI)                                                                                                                      |
 | `npm run db:generate`                          | drizzle-kit: create a migration from schema changes                                                                                                                                    |
 | `npm run db:migrate`                           | drizzle-kit: apply migrations by hand (normally automatic on start)                                                                                                                    |
 | `npm run db:studio`                            | drizzle-kit database browser (needs the database up)                                                                                                                                   |
@@ -136,8 +136,10 @@ the same checks, so a bypass only moves the failure into your pull request.
   - [ ] schema changes come with a migration (`npm run db:generate`) that works on existing
         production data
   - [ ] if REST endpoints changed, `lib/openapi.ts` and `docs/api.md` are updated
-- CI (`.github/workflows/deploy.yml`, `check` job) runs typecheck, oxlint, `format:check`,
-  `npm test` and the Storybook build, plus a full `next build` on PRs. Only `main` is deployed.
+- CI runs `.github/workflows/check.yml` on every PR, Dependabot's included: the `check` job
+  (typecheck, oxlint, `format:check`, `npm test`, Storybook build, full `next build`) and the
+  `e2e` job (the Playwright suite from the pre-push hook). On `main`, `deploy.yml` calls the
+  same `check` job before it builds and deploys. Only `main` is deployed.
 
 ## Releases
 
