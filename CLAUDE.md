@@ -137,8 +137,8 @@ hook, browsers via `playwright install --with-deps chromium`) repeat the local g
 "Git hooks"). `.github/workflows/deploy.yml` (push to `main`, tags, manual) calls the same
 `check` job as its gate; only pushes to `main` build and deploy. Keep write permissions and
 environments out of `check.yml`. If Dependabot PR runs end in `startup_failure` with "Actor is
-not allowed to trigger Actions workflows", that is a repository Actions setting, not the
-workflow. The `deploy` job
+not allowed to trigger Actions workflows", `dependabot[bot]` is missing from the allowed actors
+under Settings → Actions → Policies (a repository setting, not the workflow). The `deploy` job
 only starts the Deploy workflow in the private `server` repo (`gh workflow run`,
 `DEPLOY_DISPATCH_TOKEN` in the `production` environment) and waits for it — SSH key, host,
 user and paths live only there, never in this public repo. Images are
