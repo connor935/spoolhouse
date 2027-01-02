@@ -42,11 +42,22 @@ describe('Toaster', () => {
   });
 
   it('drops in top-centre on mobile', async () => {
-    const matchMedia = window.matchMedia;
-    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
-      ...matchMedia(query),
-      matches: query.includes('max-width'),
-    }));
+    // A full stub rather than spreading the real result: jsdom >= 31.3 has a
+    // native matchMedia whose listener methods live on the prototype, so a
+    // spread would drop addEventListener.
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: query.includes('max-width'),
+          media: query,
+          onchange: null,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false,
+        }) as MediaQueryList
+    );
     render(<Default />);
     await userEvent.click(screen.getByRole('button', { name: 'Show success' }));
     await screen.findByText('Weight restored to 935 g total');
